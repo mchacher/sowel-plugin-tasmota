@@ -2,7 +2,7 @@
   "id": "tasmota",
   "type": "integration",
   "name": "Tasmota",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tasmota-flashed devices (Sonoff, etc.) via MQTT",
   "icon": "Power",
   "repo": "mchacher/sowel-plugin-tasmota",
@@ -44,5 +44,15 @@
       "defaultValue": "tasmota"
     }
   ],
-  "apiVersion": 2
+  "apiVersion": 2,
+  "requires": [
+    {
+      "capability": "mqtt-broker",
+      "settings": {
+        "url": "mqtt_url",
+        "username": "mqtt_username",
+        "password": "mqtt_password"
+      }
+    }
+  ]
 }
