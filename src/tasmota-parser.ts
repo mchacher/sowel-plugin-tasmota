@@ -114,7 +114,7 @@ export function buildDiscoveredDevice(status0: unknown): DiscoveredDevice | null
     data.push({
       key,
       type: "enum",
-      category: "light_state",
+      category: "on_off_state",
       enumValues: ["ON", "OFF"],
     });
     orders.push({
