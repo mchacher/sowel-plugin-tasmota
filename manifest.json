@@ -2,7 +2,7 @@
   "id": "tasmota",
   "type": "integration",
   "name": "Tasmota",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Tasmota-flashed devices (Sonoff, etc.) via MQTT",
   "icon": "Power",
   "repo": "mchacher/sowel-plugin-tasmota",
