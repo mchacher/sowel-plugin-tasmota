@@ -106,6 +106,7 @@ describe("buildDiscoveredDevice", () => {
     expect(dd!.data[0].key).toBe("power1");
     // Sowel spec 264: on or off is one category, whatever the relay drives.
     expect(dd!.data[0].category).toBe("on_off_state");
+    expect(dd!.orders[0].category).toBe("toggle_power");
     expect(dd!.orders).toHaveLength(1);
     expect(dd!.orders[0].key).toBe("power1");
     expect(dd!.orders[0].enumValues).toEqual(["ON", "OFF"]);

@@ -120,7 +120,7 @@ export function buildDiscoveredDevice(status0: unknown): DiscoveredDevice | null
     orders.push({
       key,
       type: "enum",
-      category: "light_toggle",
+      category: "toggle_power",
       enumValues: ["ON", "OFF"],
     });
   }
