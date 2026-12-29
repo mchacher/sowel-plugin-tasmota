@@ -2,7 +2,8 @@
  * Sowel Plugin: Tasmota
  *
  * Auto-discovers Tasmota-flashed devices (Sonoff, ESP-based) via MQTT.
- * Exposes relays (POWERn) and shutters (Shuttern position + move).
+ * Exposes relays (POWERn), shutters (Shuttern position + move) and the air
+ * conditioners behind an IR bridge (IRHVAC).
  */
 
 import { MqttConnector } from "./mqtt-connector.js";
@@ -12,6 +13,7 @@ import type { DeviceManager, EventBus, Logger } from "./tasmota-plugin.js";
 
 interface SettingsManager {
   get(key: string): string | undefined;
+  set(key: string, value: string): void;
 }
 
 interface Device {
@@ -129,6 +131,12 @@ class TasmotaPlugin implements IntegrationPlugin {
         required: false,
         defaultValue: "tasmota",
       },
+      {
+        key: "ir_forget",
+        label: "Forget the air conditioner of this IR bridge (Topic)",
+        type: "text",
+        required: false,
+      },
     ];
   }
 
@@ -175,6 +183,10 @@ class TasmotaPlugin implements IntegrationPlugin {
         this.mqtt,
         this.deviceManager,
         this.logger,
+        {
+          get: (key) => this.getSetting(key),
+          set: (key, value) => this.settingsManager.set(`${SETTINGS_PREFIX}${key}`, value),
+        },
       );
       this.engine.start();
 

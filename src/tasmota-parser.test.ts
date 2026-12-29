@@ -269,3 +269,25 @@ describe("parseJson", () => {
     expect(parseJson("{incomplete")).toBeNull();
   });
 });
+
+describe("relay count of an IR bridge (sowel spec 262)", () => {
+  const bridge = { Status: { FriendlyName: ["Tasmota"], Topic: "ir-bridge", Module: 0 } };
+
+  it("finds no relay when the state holds no POWER", () => {
+    const d = buildDiscoveredDevice({ ...bridge, StatusSTS: { Uptime: "0T00:10:00" } });
+    expect(d?.data).toEqual([]);
+    expect(d?.orders).toEqual([]);
+  });
+
+  it("keeps the relays when the state holds one, several, or did not arrive", () => {
+    const four = STATUS0_4CH_NO_SHUTTER;
+    expect(extractCapabilities({ ...bridge, StatusSTS: { POWER: "ON" } }).relayCount).toBe(1);
+    expect(extractCapabilities({ ...four, StatusSTS: { POWER1: "ON", POWER2: "OFF" } }).relayCount).toBe(4);
+    expect(extractCapabilities(bridge).relayCount).toBe(1);
+  });
+
+  it("does not store the state, which holds the Wi-Fi name", () => {
+    const d = buildDiscoveredDevice({ ...bridge, StatusSTS: { Wifi: { SSId: "example" } } });
+    expect(JSON.stringify(d)).not.toContain("example");
+  });
+});
