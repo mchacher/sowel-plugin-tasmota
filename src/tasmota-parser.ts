@@ -26,6 +26,7 @@ export interface DiscoveredDevice {
     category?: string;
     min?: number;
     max?: number;
+    step?: number;
     enumValues?: string[];
     unit?: string;
   }[];
@@ -58,13 +59,21 @@ export function parseJson(raw: string | Buffer): unknown {
  * {
  *   "Status": { "FriendlyName": [...], "Topic": "...", "Module": 23, ... },
  *   "StatusFWR": { ... },
+ *   "StatusSTS": { "POWER1": "ON", ... },
  *   "StatusSHT": { "SHT1": { "Relay1": 3, "Relay2": 4, "Position": 50 }, ... }
  * }
  */
 export function extractCapabilities(status0: Record<string, unknown>): TasmotaCapabilities {
   const statusObj = (status0.Status ?? {}) as Record<string, unknown>;
   const friendlyNames = Array.isArray(statusObj.FriendlyName) ? statusObj.FriendlyName : [];
-  const relayCount = friendlyNames.length;
+  // Tasmota lists one FriendlyName even without a relay (an IR bridge): only the
+  // state tells, when it arrived.
+  const statusSTS = status0.StatusSTS;
+  const hasNoRelay =
+    !!statusSTS &&
+    typeof statusSTS === "object" &&
+    !Object.keys(statusSTS).some((key) => /^POWER\d*$/.test(key));
+  const relayCount = hasNoRelay ? 0 : friendlyNames.length;
 
   const shutterRelays = new Set<number>();
   const shutters: number[] = [];
@@ -103,6 +112,8 @@ export function buildDiscoveredDevice(status0: unknown): DiscoveredDevice | null
   const deviceName: string = topic;
 
   const caps = extractCapabilities(s0);
+  // The state holds the Wi-Fi name and changes all the time: not stored.
+  const { StatusSTS: _state, ...rawExpose } = s0;
 
   const data: DiscoveredDevice["data"] = [];
   const orders: DiscoveredDevice["orders"] = [];
@@ -157,7 +168,7 @@ export function buildDiscoveredDevice(status0: unknown): DiscoveredDevice | null
     model: typeof statusObj.Module === "number" ? `Module ${statusObj.Module}` : "Tasmota",
     data,
     orders,
-    rawExpose: s0,
+    rawExpose,
   };
 }
 

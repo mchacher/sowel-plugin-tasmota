@@ -42,6 +42,12 @@
       "type": "text",
       "required": false,
       "defaultValue": "tasmota"
+    },
+    {
+      "key": "ir_forget",
+      "label": "Forget the air conditioner of this IR bridge (Topic)",
+      "type": "text",
+      "required": false
     }
   ],
   "apiVersion": 2,
